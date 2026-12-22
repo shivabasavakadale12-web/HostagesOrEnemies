@@ -1,0 +1,63 @@
+# Visual Studio / IDE files
+.vs/
+.vscode/
+.idea/
+.vsconfig
+*.VC.db
+*.opensdf
+*.opendb
+*.sdf
+*.sln
+*.suo
+*.xcworkspace
+*.xcodeproj
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.sln.docstates
+compile_commands.json
+
+# Unreal Engine generated folders
+Binaries/
+DerivedDataCache/
+Intermediate/
+Saved/
+Build/
+Platforms/
+
+# Unreal Engine generated / temp files
+*.VC.VC.opendb
+*.log
+*.tlog
+*.tmp
+*.bak
+*.swp
+*~
+Thumbs.db
+.DS_Store
+
+# Packaged / compiled binaries
+*.exe
+*.dll
+*.dylib
+*.so
+*.lib
+*.exp
+*.ilk
+*.obj
+*.o
+*.a
+*.pch
+*.ipch
+
+# Crash dumps and reports
+CrashReportClient/
+*.dmp
+
+# Local developer assets
+Content/Developers/
+Content/Collections/
