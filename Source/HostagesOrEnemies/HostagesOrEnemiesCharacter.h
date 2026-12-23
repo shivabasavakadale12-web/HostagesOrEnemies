@@ -11,6 +11,7 @@ class UInputComponent;
 class USkeletalMeshComponent;
 class UCameraComponent;
 class UInputAction;
+class AWeaponPickup;
 struct FInputActionValue;
 
 DECLARE_LOG_CATEGORY_EXTERN(LogTemplateCharacter, Log, All);
@@ -32,6 +33,10 @@ class AHostagesOrEnemiesCharacter : public ACharacter
 	UCameraComponent* FirstPersonCameraComponent;
 
 protected:
+
+	/** Currently overlapping weapon pickup, if any */
+	UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Category = "Pickup")
+	AWeaponPickup* OverlappingPickup = nullptr;
 
 	/** Jump Input Action */
 	UPROPERTY(EditAnywhere, Category ="Input")
@@ -89,6 +94,14 @@ public:
 
 	/** Returns first person camera component **/
 	UCameraComponent* GetFirstPersonCameraComponent() const { return FirstPersonCameraComponent; }
+
+	/** Stores the weapon pickup currently overlapping this character */
+	UFUNCTION(BlueprintCallable, Category = "Pickup")
+	void SetOverlappingPickup(AWeaponPickup* NewPickup);
+
+	/** Returns the weapon pickup currently overlapping this character */
+	UFUNCTION(BlueprintPure, Category = "Pickup")
+	AWeaponPickup* GetOverlappingPickup() const { return OverlappingPickup; }
 
 };
 

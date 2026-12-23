@@ -118,3 +118,8 @@ void AHostagesOrEnemiesCharacter::DoJumpEnd()
 	// pass StopJumping to the character
 	StopJumping();
 }
+
+void AHostagesOrEnemiesCharacter::SetOverlappingPickup(AWeaponPickup* NewPickup)
+{
+	OverlappingPickup = NewPickup;
+}
