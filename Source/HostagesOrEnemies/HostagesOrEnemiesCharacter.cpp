@@ -8,6 +8,9 @@
 #include "EnhancedInputComponent.h"
 #include "InputActionValue.h"
 #include "GameFramework/CharacterMovementComponent.h"
+#include "Weapon.h"
+#include "Engine/Engine.h"
+#include "WeaponPickup.h"
 #include "HostagesOrEnemies.h"
 
 AHostagesOrEnemiesCharacter::AHostagesOrEnemiesCharacter()
@@ -59,6 +62,9 @@ void AHostagesOrEnemiesCharacter::SetupPlayerInputComponent(UInputComponent* Pla
 		// Looking/Aiming
 		EnhancedInputComponent->BindAction(LookAction, ETriggerEvent::Triggered, this, &AHostagesOrEnemiesCharacter::LookInput);
 		EnhancedInputComponent->BindAction(MouseLookAction, ETriggerEvent::Triggered, this, &AHostagesOrEnemiesCharacter::LookInput);
+
+		// Interact
+		EnhancedInputComponent->BindAction(InteractAction, ETriggerEvent::Started, this, &AHostagesOrEnemiesCharacter::DoInteract);
 	}
 	else
 	{
@@ -122,4 +128,39 @@ void AHostagesOrEnemiesCharacter::DoJumpEnd()
 void AHostagesOrEnemiesCharacter::SetOverlappingPickup(AWeaponPickup* NewPickup)
 {
 	OverlappingPickup = NewPickup;
+
+	if (GEngine)
+	{
+		if (OverlappingPickup)
+		{
+			GEngine->AddOnScreenDebugMessage(1, 999.f, FColor::Yellow, TEXT("Press E to equip"));
+		}
+		else
+		{
+			GEngine->RemoveOnScreenDebugMessage(1);
+		}
+	}
+}
+
+void AHostagesOrEnemiesCharacter::DoInteract()
+{
+	if (OverlappingPickup)
+	{
+		if (CurrentWeapon)
+		{
+			CurrentWeapon->Destroy();
+			CurrentWeapon = nullptr;
+		}
+		if (UWorld* World = GetWorld())
+		{
+			FActorSpawnParameters SpawnParams;
+			SpawnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+			CurrentWeapon = World->SpawnActor<AWeapon>(OverlappingPickup->GetWeaponClass(), SpawnParams);
+			if (CurrentWeapon)
+			{
+				CurrentWeapon->AttachToComponent(FirstPersonMesh, FAttachmentTransformRules::SnapToTargetNotIncludingScale, FName("weapon_socket"));
+				SetOverlappingPickup(nullptr);
+			}
+		}
+	}
 }
