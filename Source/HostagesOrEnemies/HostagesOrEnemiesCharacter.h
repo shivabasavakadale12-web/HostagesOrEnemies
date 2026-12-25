@@ -57,6 +57,11 @@ protected:
 	UPROPERTY(VisibleInstanceOnly, Category = "Weapon")
 	AWeapon* CurrentWeapon = nullptr;
 
+	UPROPERTY(VisibleInstanceOnly, Category = "Weapon")
+	AWeapon* WeaponSlots[2] = { nullptr, nullptr };
+
+	int32 EquippedSlot = 0;
+
 	/** Mouse Look Input Action */
 	UPROPERTY(EditAnywhere, Category ="Input")
 	class UInputAction* MouseLookAction;
@@ -90,7 +95,9 @@ protected:
 
 	UFUNCTION(BlueprintCallable, Category = "Input")
 	virtual void DoInteract();
-
+	void EquipSlot(int32 SlotIndex);
+	void EquipSlot1();
+	void EquipSlot2();
 protected:
 
 	/** Set up input action bindings */

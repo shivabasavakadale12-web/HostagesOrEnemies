@@ -11,6 +11,7 @@
 #include "Weapon.h"
 #include "Engine/Engine.h"
 #include "WeaponPickup.h"
+#include "InputCoreTypes.h"
 #include "HostagesOrEnemies.h"
 
 AHostagesOrEnemiesCharacter::AHostagesOrEnemiesCharacter()
@@ -65,6 +66,9 @@ void AHostagesOrEnemiesCharacter::SetupPlayerInputComponent(UInputComponent* Pla
 
 		// Interact
 		EnhancedInputComponent->BindAction(InteractAction, ETriggerEvent::Started, this, &AHostagesOrEnemiesCharacter::DoInteract);
+
+		PlayerInputComponent->BindKey(EKeys::One, IE_Pressed, this, &AHostagesOrEnemiesCharacter::EquipSlot1);
+		PlayerInputComponent->BindKey(EKeys::Two, IE_Pressed, this, &AHostagesOrEnemiesCharacter::EquipSlot2);
 	}
 	else
 	{
@@ -144,23 +148,92 @@ void AHostagesOrEnemiesCharacter::SetOverlappingPickup(AWeaponPickup* NewPickup)
 
 void AHostagesOrEnemiesCharacter::DoInteract()
 {
-	if (OverlappingPickup)
+	if (!OverlappingPickup || !OverlappingPickup->GetWeaponClass())
 	{
-		if (CurrentWeapon)
+		return;
+	}
+
+	for (int32 i = 0; i < 2; i++)
+	{
+		if (WeaponSlots[i] && WeaponSlots[i]->GetClass() == OverlappingPickup->GetWeaponClass())
 		{
-			CurrentWeapon->Destroy();
-			CurrentWeapon = nullptr;
-		}
-		if (UWorld* World = GetWorld())
-		{
-			FActorSpawnParameters SpawnParams;
-			SpawnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
-			CurrentWeapon = World->SpawnActor<AWeapon>(OverlappingPickup->GetWeaponClass(), SpawnParams);
-			if (CurrentWeapon)
-			{
-				CurrentWeapon->AttachToComponent(FirstPersonMesh, FAttachmentTransformRules::SnapToTargetNotIncludingScale, FName("weapon_socket"));
-				SetOverlappingPickup(nullptr);
-			}
+			EquipSlot(i);
+			SetOverlappingPickup(nullptr);
+			return;
 		}
 	}
+
+	int32 TargetSlot = !WeaponSlots[0] ? 0 : (!WeaponSlots[1] ? 1 : EquippedSlot);
+
+	if (WeaponSlots[TargetSlot])
+	{
+		WeaponSlots[TargetSlot]->Destroy();
+		WeaponSlots[TargetSlot] = nullptr;
+	}
+
+	FActorSpawnParameters SpawnParams;
+	SpawnParams.Owner = this;
+	SpawnParams.Instigator = this;
+	SpawnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+
+	AWeapon* NewWeapon = GetWorld()->SpawnActor<AWeapon>(
+		OverlappingPickup->GetWeaponClass(),
+		FirstPersonCameraComponent->GetComponentTransform(),
+		SpawnParams);
+
+	if (!NewWeapon)
+	{
+		return;
+	}
+
+	NewWeapon->GetWeaponMesh()->FirstPersonPrimitiveType = EFirstPersonPrimitiveType::FirstPerson;
+	UE_LOG(LogTemp, Warning, TEXT("body weapon_r: %d"), GetMesh()->DoesSocketExist(TEXT("weapon_r")));
+	NewWeapon->AttachToComponent(FirstPersonMesh, FAttachmentTransformRules::SnapToTargetNotIncludingScale, TEXT("hand_r"));
+	NewWeapon->SetActorRelativeLocation(NewWeapon->EquipOffset);
+	NewWeapon->SetActorRelativeRotation(NewWeapon->EquipRotation);
+	NewWeapon->SetActorEnableCollision(false);
+
+	WeaponSlots[TargetSlot] = NewWeapon;
+	EquipSlot(TargetSlot);
+	SetOverlappingPickup(nullptr);
+}
+
+void AHostagesOrEnemiesCharacter::EquipSlot(int32 SlotIndex)
+{
+	if (SlotIndex < 0 || SlotIndex > 1 || !WeaponSlots[SlotIndex])
+	{
+		return;
+	}
+
+	EquippedSlot = SlotIndex;
+
+	for (int32 i = 0; i < 2; i++)
+	{
+		if (WeaponSlots[i])
+		{
+			WeaponSlots[i]->SetActorHiddenInGame(i != SlotIndex);
+		}
+	}
+
+	CurrentWeapon = WeaponSlots[SlotIndex];
+
+	if (CurrentWeapon->FPAnimClass)
+	{
+		FirstPersonMesh->SetAnimInstanceClass(CurrentWeapon->FPAnimClass);
+	}
+
+	if (CurrentWeapon->TPAnimClass)
+	{
+		GetMesh()->SetAnimInstanceClass(CurrentWeapon->TPAnimClass);
+	}
+}
+
+void AHostagesOrEnemiesCharacter::EquipSlot1()
+{
+	EquipSlot(0);
+}
+
+void AHostagesOrEnemiesCharacter::EquipSlot2()
+{
+	EquipSlot(1);
 }

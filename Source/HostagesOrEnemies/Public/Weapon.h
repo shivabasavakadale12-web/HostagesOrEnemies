@@ -5,7 +5,9 @@
 #include "Components/StaticMeshComponent.h"
 #include "Weapon.generated.h"
 
+class UAnimInstance;
 UCLASS()
+
 class HOSTAGESORENEMIES_API AWeapon : public AActor
 {
 	GENERATED_BODY()
@@ -15,6 +17,18 @@ public:
 	virtual void Tick(float DeltaTime) override;
 
 	FORCEINLINE UStaticMeshComponent* GetWeaponMesh() const { return WeaponMesh; }
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Weapon|Equip")
+	FVector EquipOffset = FVector(60.0f, 25.0f, -25.0f);
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Weapon|Equip")
+	FRotator EquipRotation = FRotator::ZeroRotator;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Weapon|Animation")
+	TSubclassOf<UAnimInstance> FPAnimClass;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Weapon|Animation")
+	TSubclassOf<UAnimInstance> TPAnimClass;
 
 protected:
 	virtual void BeginPlay() override;
