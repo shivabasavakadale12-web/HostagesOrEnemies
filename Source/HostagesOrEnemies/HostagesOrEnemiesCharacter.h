@@ -54,7 +54,7 @@ protected:
 	UPROPERTY(EditAnywhere, Category = "Input")
 	class UInputAction* InteractAction;
 
-	UPROPERTY(VisibleInstanceOnly, Category = "Weapon")
+	UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Category = "Weapon")
 	AWeapon* CurrentWeapon = nullptr;
 
 	UPROPERTY(VisibleInstanceOnly, Category = "Weapon")
@@ -119,6 +119,9 @@ public:
 	/** Returns the weapon pickup currently overlapping this character */
 	UFUNCTION(BlueprintPure, Category = "Pickup")
 	AWeaponPickup* GetOverlappingPickup() const { return OverlappingPickup; }
+
+	UFUNCTION(BlueprintPure, Category = "Weapon")
+	FTransform GetLeftHandTargetTransform() const;
 
 };
 

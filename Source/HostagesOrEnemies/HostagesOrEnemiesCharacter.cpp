@@ -8,6 +8,7 @@
 #include "EnhancedInputComponent.h"
 #include "InputActionValue.h"
 #include "GameFramework/CharacterMovementComponent.h"
+#include "DrawDebugHelpers.h"
 #include "Weapon.h"
 #include "Engine/Engine.h"
 #include "WeaponPickup.h"
@@ -196,8 +197,16 @@ void AHostagesOrEnemiesCharacter::DoInteract()
 	WeaponSlots[TargetSlot] = NewWeapon;
 	EquipSlot(TargetSlot);
 	SetOverlappingPickup(nullptr);
-}
 
+	UE_LOG(LogTemp, Warning, TEXT("Body weapon_r: %d"),
+		GetMesh()->DoesSocketExist(TEXT("weapon_r")));
+
+	UE_LOG(LogTemp, Warning, TEXT("FP hand_r: %d"),
+		FirstPersonMesh->DoesSocketExist(TEXT("hand_r")));
+
+	UE_LOG(LogTemp, Warning, TEXT("FP weapon_r: %d"),
+		FirstPersonMesh->DoesSocketExist(TEXT("weapon_r")));
+}
 void AHostagesOrEnemiesCharacter::EquipSlot(int32 SlotIndex)
 {
 	if (SlotIndex < 0 || SlotIndex > 1 || !WeaponSlots[SlotIndex])
@@ -236,4 +245,39 @@ void AHostagesOrEnemiesCharacter::EquipSlot1()
 void AHostagesOrEnemiesCharacter::EquipSlot2()
 {
 	EquipSlot(1);
+}
+
+FTransform AHostagesOrEnemiesCharacter::GetLeftHandTargetTransform() const
+{
+	if (!CurrentWeapon || !FirstPersonMesh || !CurrentWeapon->GetWeaponMesh())
+	{
+		UE_LOG(LogTemp, Error, TEXT("IK: Missing CurrentWeapon or Mesh"));
+		return FTransform::Identity;
+	}
+
+	UE_LOG(LogTemp, Warning, TEXT("IK OFFSET: %s"),
+		*CurrentWeapon->LeftHandOffset.ToString());
+
+	UE_LOG(LogTemp, Warning, TEXT("IK ROTATION: %s"),
+		*CurrentWeapon->LeftHandRotation.ToString());
+
+	const FTransform LocalTarget(
+		CurrentWeapon->LeftHandRotation,
+		CurrentWeapon->LeftHandOffset
+	);
+
+	const FTransform WorldTarget =
+		LocalTarget * CurrentWeapon->GetWeaponMesh()->GetComponentTransform();
+
+	const FTransform FinalTarget =
+		WorldTarget.GetRelativeTransform(
+			FirstPersonMesh->GetComponentTransform()
+		);
+
+	DrawDebugSphere(GetWorld(), WorldTarget.GetLocation(), 2.f, 12, FColor::Green);
+
+	UE_LOG(LogTemp, Warning, TEXT("IK FINAL TARGET: %s"),
+		*FinalTarget.ToString());
+
+	return FinalTarget;
 }

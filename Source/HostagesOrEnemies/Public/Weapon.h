@@ -19,10 +19,16 @@ public:
 	FORCEINLINE UStaticMeshComponent* GetWeaponMesh() const { return WeaponMesh; }
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Weapon|Equip")
-	FVector EquipOffset = FVector(60.0f, 25.0f, -25.0f);
+	FVector EquipOffset = FVector::ZeroVector;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Weapon|Equip")
 	FRotator EquipRotation = FRotator::ZeroRotator;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Weapon|Equip")
+	FVector LeftHandOffset = FVector::ZeroVector;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Weapon|Equip")
+	FRotator LeftHandRotation = FRotator::ZeroRotator;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Weapon|Animation")
 	TSubclassOf<UAnimInstance> FPAnimClass;
